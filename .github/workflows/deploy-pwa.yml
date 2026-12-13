@@ -1,0 +1,228 @@
+name: Deploy Offline iOS/iPad PWA
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Download Free HK Kai Font (自由香港楷書)
+        run: |
+          mkdir -p www/fonts www/lib www/data
+          git clone --depth 1 -b download https://github.com/freehkfonts/freehkkai.git /tmp/freehkkai
+          FONT_FILE=$(find /tmp/freehkkai -maxdepth 2 -type f -name "*.ttf" | sort | head -n 1)
+          echo "Using font: $FONT_FILE"
+          cp "$FONT_FILE" www/fonts/FreeHKKai.ttf
+
+      - name: Build Offline PWA Assets
+        env:
+          BUILD_VER: ${{ github.run_number }}
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          const zlib = require("zlib");
+
+          // 1. Copy HanziWriter & stroke JSONs
+          fs.copyFileSync(
+            "node_modules/hanzi-writer/dist/hanzi-writer.min.js",
+            "www/lib/hanzi-writer.min.js"
+          );
+          const dataDir = "node_modules/hanzi-writer-data";
+          for (const file of fs.readdirSync(dataDir)) {
+            if (!file.endsWith(".json")) continue;
+            const base = file.slice(0, -5);
+            if ([...base].length !== 1) continue;
+            const hex = base.codePointAt(0).toString(16);
+            fs.copyFileSync(path.join(dataDir, file), path.join("www/data", hex + ".json"));
+          }
+
+          // 2. Offline stroke loader
+          const offlineLoader = `
+          (function () {
+            const localLoader = function (char, onLoad, onError) {
+              const hex = char.codePointAt(0).toString(16);
+              fetch("./data/" + hex + ".json")
+                .then(function (r) { if (!r.ok) throw new Error("Missing"); return r.json(); })
+                .then(onLoad)
+                .catch(function (e) { if (onError) onError(e); });
+            };
+            if (window.HanziWriter) {
+              const origCreate = window.HanziWriter.create.bind(window.HanziWriter);
+              window.HanziWriter.create = function (el, char, opts) {
+                return origCreate(el, char, Object.assign({ charDataLoader: localLoader }, opts || {}));
+              };
+              const origLoad = window.HanziWriter.loadCharacterData.bind(window.HanziWriter);
+              window.HanziWriter.loadCharacterData = function (char, opts) {
+                return origLoad(char, Object.assign({ charDataLoader: localLoader }, opts || {}));
+              };
+            }
+          })();`;
+          fs.writeFileSync("www/lib/offline-loader.js", offlineLoader);
+
+          // 3. Generate 192x192 app icon
+          function makePng(size) {
+            const crcTable = new Uint32Array(256);
+            for (let n = 0; n < 256; n++) {
+              let c = n;
+              for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+              crcTable[n] = c >>> 0;
+            }
+            function crc32(buf) {
+              let c = 0xffffffff;
+              for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+              return (c ^ 0xffffffff) >>> 0;
+            }
+            function chunk(type, data) {
+              const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+              const t = Buffer.from(type);
+              const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(Buffer.concat([t, data])), 0);
+              return Buffer.concat([len, t, data, crc]);
+            }
+            const raw = Buffer.alloc(size * (size * 4 + 1));
+            const pad = 28, mid = size / 2;
+            for (let y = 0; y < size; y++) {
+              const row = y * (size * 4 + 1);
+              raw[row] = 0;
+              for (let x = 0; x < size; x++) {
+                const idx = row + 1 + x * 4;
+                const inBox = x >= pad && x <= size - pad && y >= pad && y <= size - pad;
+                const onBorder = inBox && (x - pad < 6 || (size - pad) - x < 6 || y - pad < 6 || (size - pad) - y < 6);
+                const onCross = inBox && (Math.abs(x - mid) < 3 || Math.abs(y - mid) < 3);
+                const onDiag = inBox && (Math.abs(x - y) < 3 || Math.abs((size - 1 - x) - y) < 3) && ((x + y) % 12 < 6);
+                const isWhite = onBorder || onCross || onDiag;
+                raw[idx] = isWhite ? 255 : 25;
+                raw[idx + 1] = isWhite ? 255 : 118;
+                raw[idx + 2] = isWhite ? 255 : 210;
+                raw[idx + 3] = 255;
+              }
+            }
+            const ihdr = Buffer.alloc(13);
+            ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4);
+            ihdr[8] = 8; ihdr[9] = 6;
+            return Buffer.concat([
+              Buffer.from([137,80,78,71,13,10,26,10]),
+              chunk("IHDR", ihdr),
+              chunk("IDAT", zlib.deflateSync(raw)),
+              chunk("IEND", Buffer.alloc(0))
+            ]);
+          }
+          fs.writeFileSync("www/icon-192.png", makePng(192));
+
+          // 4. manifest.json
+          const manifest = {
+            name: "香港小學習字表",
+            short_name: "習字表",
+            start_url: "./index.html",
+            display: "standalone",
+            background_color: "#ffffff",
+            theme_color: "#1976d2",
+            icons: [
+              { src: "./icon-192.png", sizes: "192x192", type: "image/png" }
+            ]
+          };
+          fs.writeFileSync("www/manifest.json", JSON.stringify(manifest, null, 2));
+
+          // 5. Offline Service Worker (sw.js)
+          const ver = process.env.BUILD_VER || "1";
+          const sw = `
+          const CACHE_NAME = "hk-writing-pwa-v${ver}";
+          const CORE_ASSETS = [
+            "./",
+            "./index.html",
+            "./manifest.json",
+            "./icon-192.png",
+            "./fonts/FreeHKKai.ttf",
+            "./lib/hanzi-writer.min.js",
+            "./lib/offline-loader.js"
+          ];
+          self.addEventListener("install", (e) => {
+            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS)));
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", (e) => {
+            e.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              )
+            );
+            self.clients.claim();
+          });
+          self.addEventListener("fetch", (e) => {
+            if (e.request.method !== "GET") return;
+            e.respondWith(
+              caches.match(e.request).then((cached) => {
+                if (cached) return cached;
+                return fetch(e.request).then((res) => {
+                  if (res && res.status === 200 && new URL(e.request.url).origin === location.origin) {
+                    const clone = res.clone();
+                    caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+                  }
+                  return res;
+                });
+              })
+            );
+          });`;
+          fs.writeFileSync("www/sw.js", sw);
+
+          // 6. Patch www/index.html safely using lastIndexOf("</head>")
+          let html = fs.readFileSync("www/index.html", "utf8");
+          html = html.replace(/<link[^>]*fonts\.googleapis\.com[^>]*>/gi, "");
+          html = html.replace(/<link[^>]*fonts\.gstatic\.com[^>]*>/gi, "");
+          html = html.replace(
+            /<script[^>]*hanzi-writer[^>]*><\/script>/i,
+            "<script src=\"./lib/hanzi-writer.min.js\"></script>\n<script src=\"./lib/offline-loader.js\"></script>"
+          );
+          const pwaHead = `
+          <link rel="manifest" href="./manifest.json">
+          <link rel="apple-touch-icon" href="./icon-192.png">
+          <meta name="apple-mobile-web-app-capable" content="yes">
+          <meta name="apple-mobile-web-app-status-bar-style" content="default">
+          <meta name="apple-mobile-web-app-title" content="習字表">
+          <style>@font-face{font-family:"FreeHKKai";src:url("./fonts/FreeHKKai.ttf") format("truetype");font-display:swap;}</style>
+          <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));}</script>`;
+          const headEnd = html.lastIndexOf("</head>");
+          if (headEnd !== -1) {
+            html = html.slice(0, headEnd) + pwaHead + "\n" + html.slice(headEnd);
+          }
+          fs.writeFileSync("www/index.html", html, "utf8");
+          '
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'www'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
