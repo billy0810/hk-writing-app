@@ -1,0 +1,12 @@
+{
+  "name": "hk-chinese-writing",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/cli": "^6.1.0",
+    "@capacitor/core": "^6.1.0",
+    "hanzi-writer": "^3.7.0",
+    "hanzi-writer-data": "^2.0.1"
+  }
+}
