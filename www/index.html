@@ -2,13 +2,13 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>香港小學習字表</title>
 
-  <!-- 筆順動畫引擎 (單一標準標籤，確保 GitHub Actions 離線打包正則替換正常運作) -->
+  <!-- 筆順動畫引擎（單一同步標籤，確保 GitHub Actions 離線打包正則替換正常運作） -->
   <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
 
-  <!-- 網上楷書字型：cwTeXKai 標準楷書 & LXGW WenKai TC 霞鶩文楷 -->
+  <!-- 網上楷書字型備援：cwTeXKai 標準楷書 & LXGW WenKai TC 霞鶩文楷 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/earlyaccess/cwtexkai.css" />
@@ -29,20 +29,17 @@
       --primary-dark: #1565c0;
       --primary-soft: #e3f2fd;
       --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
       --yellow: #facc15;
       --yellow-dark: #eab308;
       --red: #ef4444;
       --red-dark: #dc2626;
-      --pink: #ec4899;
       --bg: #f1f5f9;
       --card: #ffffff;
       --border: #cbd5e1;
       --border-light: #e2e8f0;
       --text: #0f172a;
       --text-muted: #64748b;
-      /* 放大版主方格尺寸 */
-      --box-size: min(86vw, 340px);
-      /* 楷書字型堆疊（離線版會在前注入本地 FreeHKKai 自動生效） */
       --kai-font: "FreeHKKai", "cwTeXKai", "LXGW WenKai TC", "BiauKai", "DFKai-SB", "KaiTi", "STKaiti", serif;
       --ui-font: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     }
@@ -60,44 +57,57 @@
       font-family: var(--ui-font);
       line-height: 1.4;
       overflow-x: hidden;
+      overscroll-behavior-y: contain;
     }
 
+    /* ==================== 主容器（手機 480px / iPad 滿版 1380px） ==================== */
     .app-shell {
+      width: 100%;
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      background: var(--card);
-      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+      background: var(--bg);
       display: flex;
       flex-direction: column;
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
     }
 
-    /* ==================== 1. 頂部標題列 ==================== */
+    /* ==================== 1. 頂部標題列（支援 iOS Safe Area） ==================== */
     .top-header {
-      height: 48px;
       background: var(--primary);
       color: #ffffff;
-      padding: 0 12px;
+      padding-top: env(safe-area-inset-top);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: 0 2px 8px rgba(25, 118, 210, 0.25);
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      height: 50px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 2px 6px rgba(25, 118, 210, 0.25);
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
     .header-title {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 700;
       margin: 0;
       letter-spacing: 0.5px;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      white-space: nowrap;
     }
 
     .font-badge {
@@ -105,50 +115,99 @@
       font-weight: 700;
       background: rgba(255, 255, 255, 0.22);
       color: #ffffff;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
-    .btn-header-speak {
-      width: 34px;
-      height: 34px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.16);
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* iPad 專屬：3字/1字 切換膠囊與 播3字 按鈕（手機隱藏） */
+    .ipad-only {
+      display: none;
+    }
+
+    .layout-toggle {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.22);
+      border-radius: 999px;
+      padding: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .layout-toggle button {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .layout-toggle button.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+    }
+
+    .btn-play-all {
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
-      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 16px;
+      gap: 5px;
+      white-space: nowrap;
     }
-    .btn-header-speak:active {
-      transform: scale(0.94);
+    .btn-play-all:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.28);
     }
 
-    /* ==================== 第一屏核心操作區 ==================== */
-    .first-fold {
-      padding: 10px 12px 12px 12px;
+    /* ==================== 2. 控制面板（輸入 + 選字列 + 格線速度） ==================== */
+    .control-panel {
+      background: var(--card);
+      border-bottom: 1px solid var(--border-light);
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      gap: 8px;
     }
 
-    /* 2. 輸入欄 */
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .input-bar {
-      width: 100%;
+      flex: 1;
       display: flex;
       align-items: center;
       gap: 6px;
       background: #f8fafc;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 4px 5px 4px 10px;
+      padding: 4px 6px 4px 12px;
+      min-width: 0;
     }
+
     .input-bar:focus-within {
       border-color: var(--primary);
       background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
     }
 
     .char-input {
@@ -171,11 +230,11 @@
       flex-shrink: 0;
     }
 
-    .btn-search {
-      height: 32px;
-      padding: 0 12px;
+    .btn-primary {
+      height: 34px;
+      padding: 0 14px;
       border: none;
-      border-radius: 7px;
+      border-radius: 8px;
       background: var(--primary);
       color: #ffffff;
       font-size: 13px;
@@ -183,22 +242,57 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .btn-search:active {
+    .btn-primary:active {
       background: var(--primary-dark);
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
-    /* 3. 三行選字網格 + 清除按鈕 */
-    .grid-wrapper {
-      width: 100%;
-      margin-top: 8px;
-      background: #f8fafc;
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 5px;
+    .btn-clear {
+      height: 34px;
+      padding: 0 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-clear:active {
+      background: #fee2e2;
+      color: var(--red-dark);
+      border-color: #fca5a5;
+    }
+
+    /* 選字列與上下翻頁 */
+    .selector-row {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 6px;
+    }
+
+    .btn-nav-group {
+      height: 36px;
+      padding: 0 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .btn-nav-group:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-nav-group:not(:disabled):active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
     }
 
     .char-grid {
@@ -206,42 +300,50 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
       gap: 5px;
-      max-height: 122px; /* 穩定顯示三行 */
+      max-height: 120px; /* 手機最多顯示 3 行 */
       overflow-y: auto;
-      padding: 1px;
+      padding: 3px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
     }
 
-    .char-grid::-webkit-scrollbar {
-      width: 4px;
-    }
-    .char-grid::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 999px;
+    .char-grid.empty-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     .char-tile {
       position: relative;
       height: 36px;
+      min-width: 36px;
       border-radius: 7px;
       border: 1.5px solid var(--border-light);
       background: #ffffff;
-      color: #0f172a;
+      color: var(--text);
       font-family: var(--kai-font);
-      font-size: 22px;
+      font-size: 21px;
       line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       padding: 0;
+      flex-shrink: 0;
     }
-    .char-tile.active {
+
+    .char-tile.in-view {
       background: var(--primary-soft);
       border-color: var(--primary);
       color: var(--primary-dark);
       font-weight: 700;
       box-shadow: 0 1px 3px rgba(25, 118, 210, 0.25);
     }
+
     .char-tile .edb-dot {
       position: absolute;
       top: 2px;
@@ -252,32 +354,222 @@
       background: var(--purple);
     }
 
-    .btn-clear-grid {
-      width: 30px;
-      height: 36px;
-      border: 1px solid var(--border-light);
-      background: #ffffff;
-      color: #64748b;
-      border-radius: 7px;
-      font-size: 18px;
-      font-weight: 700;
-      display: inline-flex;
+    /* 共用格線與速度工具列 */
+    .shared-toolbar {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .btn-clear-grid:active {
-      background: #fee2e2;
-      color: var(--red-dark);
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 2px;
     }
 
-    /* ==================== 4. 主方格與嚴格分層 ==================== */
+    .grid-btn-group {
+      display: inline-flex;
+      gap: 5px;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .grid-btn {
+      flex: 1;
+      height: 32px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 0 8px;
+    }
+
+    .grid-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 180px;
+      max-width: 280px;
+    }
+
+    .speed-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .speed-slider {
+      flex: 1;
+      height: 5px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ==================== 3. 寫字卡片主區域 ==================== */
+    .cards-section {
+      padding: 14px 12px;
+      flex: 1;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* 單張字卡 */
+    .char-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .char-card.hidden-slot {
+      display: none;
+    }
+
+    /* 卡片頂部小列：發音 + 正字切換 + 練習工具列 */
+    .card-top-bar {
+      width: 100%;
+      max-width: 380px;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-top-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-speak-mini {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .btn-speak-mini:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .variant-pill-btn {
+      display: none;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid #d8b4fe;
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .variant-pill-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 練習模式專用頂部迷你工具列 */
+    .practice-bar {
+      display: none;
+      width: 100%;
+      max-width: 380px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 10px;
+      padding: 5px 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .practice-bar.visible {
+      display: flex;
+    }
+
+    .pm-switch {
+      display: inline-flex;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .pm-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .pm-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .pm-actions {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .pm-action-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .pm-action-btn.done {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    /* ==================== 主方格與嚴格 5 層結構 ==================== */
     .stage-wrapper {
       position: relative;
-      width: var(--box-size);
-      height: var(--box-size);
-      margin: 18px 0 20px 0;
+      width: min(86vw, 340px);
+      aspect-ratio: 1 / 1;
+      margin: 8px auto 12px;
     }
 
     .char-stage {
@@ -286,15 +578,16 @@
       height: 100%;
       background: #ffffff;
       border: 2.5px solid #94a3b8;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.05);
       user-select: none;
       -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
-    /* Layer 1: 格線 SVG */
-    #grid-svg {
+    /* Layer 1: SVG 格線 */
+    .grid-svg {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -303,8 +596,8 @@
       pointer-events: none;
     }
 
-    /* Layer 2: 靜態放大楷書 */
-    #static-char {
+    /* Layer 2: 靜態大楷書（預設顯示） */
+    .static-char {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -315,19 +608,28 @@
       align-items: center;
       justify-content: center;
       font-family: var(--kai-font);
-      font-size: calc(var(--box-size) * 0.88);
       line-height: 1;
-      color: #000000;
+      color: #111111;
     }
-    #static-char.faint {
+
+    .static-char.faint {
       color: #d1d5db;
     }
-    #static-char.hidden {
+
+    .static-char.hidden {
       display: none;
     }
 
+    .empty-hint {
+      font-family: var(--ui-font);
+      font-size: 15px;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+    }
+
     /* Layer 3: HanziWriter 容器 */
-    #hanzi-target {
+    .hanzi-target {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -338,12 +640,13 @@
       justify-content: center;
       pointer-events: none;
     }
-    #hanzi-target.active {
+
+    .hanzi-target.active {
       pointer-events: auto;
     }
 
-    /* Layer 4: HTML5 自由臨摹畫布 */
-    #draw-canvas {
+    /* Layer 4: High-DPI 自由臨摹畫布 */
+    .draw-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -353,63 +656,9 @@
       touch-action: none;
       cursor: crosshair;
     }
-    #draw-canvas.active {
+
+    .draw-canvas.active {
       display: block;
-    }
-
-    /* 練習模式專用頂部工具列（清除 + 筆順測驗/自由臨摹切換） */
-    .practice-toolbar {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      right: 46px;
-      z-index: 25;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      pointer-events: none;
-    }
-    .practice-toolbar.visible {
-      display: flex;
-    }
-
-    .btn-wipe {
-      pointer-events: auto;
-      border: 1px solid #cbd5e1;
-      background: rgba(255, 255, 255, 0.95);
-      color: #334155;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-    }
-
-    .practice-mode-pill {
-      pointer-events: auto;
-      display: inline-flex;
-      background: rgba(241, 245, 249, 0.95);
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
-      padding: 2px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-    }
-
-    .pm-btn {
-      border: none;
-      background: transparent;
-      color: #475569;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .pm-btn.active {
-      background: var(--primary);
-      color: #ffffff;
     }
 
     /* 格內非阻擋式狀態提示 */
@@ -421,28 +670,29 @@
       z-index: 25;
       background: rgba(15, 23, 42, 0.85);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 4px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
       white-space: nowrap;
-      max-width: 88%;
+      max-width: 90%;
       overflow: hidden;
       text-overflow: ellipsis;
       pointer-events: none;
       display: none;
     }
+
     .stage-status.visible {
       display: block;
     }
 
-    /* Layer 5: 四角懸浮圓形操作鈕 */
+    /* Layer 5: 懸浮圓形操作鈕 */
     .fab {
       position: absolute;
       z-index: 30;
       pointer-events: auto;
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 2.5px solid #ffffff;
       display: flex;
@@ -450,370 +700,122 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
-      transition: transform 0.1s;
+      transition: transform 0.1s ease;
     }
+
     .fab:active {
       transform: scale(0.92);
     }
 
-    #btn-practice {
-      top: -14px;
-      right: -14px;
+    .fab-practice {
+      top: -12px;
+      right: -12px;
       background: var(--yellow);
       color: #0f172a;
     }
-    #btn-practice.active {
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.6), 0 3px 10px rgba(15, 23, 42, 0.24);
+
+    .fab-practice.active {
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.65), 0 3px 10px rgba(15, 23, 42, 0.24);
     }
 
-    #btn-stop {
-      bottom: -14px;
-      left: -14px;
+    .fab-stop {
+      bottom: -12px;
+      left: -12px;
       background: var(--red);
       color: #ffffff;
     }
 
-    #btn-play {
-      bottom: -14px;
-      right: -14px;
+    .fab-play {
+      bottom: -12px;
+      right: -12px;
       background: var(--primary);
       color: #ffffff;
     }
 
-    /* ==================== 5. 主格下方控制列 ==================== */
-    .controls-block {
+    /* 卡片底部 4 格精簡資訊列 */
+    .card-info-bar {
       width: 100%;
-      max-width: 340px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .grid-btn-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-fav {
-      width: 40px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1.5px solid #fbcfe8;
-      background: #ffffff;
-      color: #ec4899;
-      font-size: 17px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .btn-fav.active {
-      background: #fdf2f8;
-      border-color: var(--pink);
-    }
-
-    .grid-btn {
-      flex: 1;
-      height: 34px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
-      background: #ffffff;
-      color: #475569;
-      cursor: pointer;
-    }
-    .grid-btn.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      font-weight: 700;
-    }
-
-    .speed-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0 2px;
-    }
-    .speed-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-    .speed-slider {
-      flex: 1;
-      height: 5px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    /* 紫色香港正字雙向切換膠囊 */
-    .variant-pill {
-      display: none;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      background: #f1f5f9;
+      max-width: 380px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       border: 1px solid var(--border-light);
       border-radius: 10px;
-      padding: 3px;
-    }
-    .variant-pill.visible {
-      display: grid;
-    }
-
-    .variant-btn {
-      border: none;
-      border-radius: 7px;
-      padding: 7px 6px;
-      font-size: 13px;
-      font-weight: 600;
-      font-family: var(--kai-font);
-      background: transparent;
-      color: #475569;
-      cursor: pointer;
-      white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .variant-btn.active {
-      background: var(--purple);
-      color: #ffffff;
-      font-weight: 700;
-      box-shadow: 0 1px 3px rgba(124, 58, 237, 0.35);
-    }
-
-    /* ==================== 下方次要資訊與工具 ==================== */
-    .secondary-section {
-      margin-top: 8px;
-      border-top: 6px solid #f1f5f9;
-      padding: 14px 12px 28px 12px;
       background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex: 1;
-    }
-
-    /* 字元資料表 */
-    .info-table {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1.1fr;
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      overflow: hidden;
-      background: #ffffff;
       text-align: center;
     }
-    .info-col {
+
+    .info-cell {
       border-right: 1px solid var(--border-light);
       display: flex;
       flex-direction: column;
     }
-    .info-col:last-child {
+    .info-cell:last-child {
       border-right: none;
     }
+
     .info-head {
       background: var(--primary);
       color: #ffffff;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 6px 2px;
-    }
-    .info-val {
-      padding: 8px 2px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-      min-height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .edb-link {
-      text-decoration: none;
-      color: var(--primary-dark);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 8px 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 36px;
+      padding: 4px 2px;
+      white-space: nowrap;
     }
 
-    /* 寫法備註卡 */
-    .tip-card {
+    .info-val {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 6px 2px;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .info-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-decoration: none;
+      padding: 6px 2px;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .info-link:hover {
+      text-decoration: underline;
+    }
+
+    /* 異體字備註條 */
+    .card-tip {
       display: none;
+      width: 100%;
+      max-width: 380px;
       background: #fffbeb;
       border: 1px solid #fde68a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
       color: #78350f;
-      line-height: 1.55;
+      line-height: 1.45;
     }
-    .tip-card.visible {
+    .card-tip.visible {
       display: block;
     }
 
-    /* 分步筆順拆解圖 */
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-    .section-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #334155;
-      margin: 0;
-    }
-    .section-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
-    .step-box {
-      aspect-ratio: 1 / 1;
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 7px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3px;
-    }
-    .step-num {
-      position: absolute;
-      top: 2px;
-      left: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #94a3b8;
-    }
-    .steps-empty {
-      grid-column: 1 / -1;
-      background: #ffffff;
-      border: 1px dashed var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    /* 收藏字庫 & 範例 */
-    .card-box {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .fav-chip {
-      width: 34px;
-      height: 34px;
-      border-radius: 7px;
-      border: 1px solid #fbcfe8;
-      background: #fdf2f8;
-      color: #9d174d;
-      font-family: var(--kai-font);
-      font-size: 20px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .preset-btn {
-      border: 1px solid var(--border-light);
-      background: #f8fafc;
-      color: #334155;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .switch-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      cursor: pointer;
-    }
-    .switch-input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
-    }
-
-    .font-switcher {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .font-opt-btn {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: #334155;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 7px 4px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .font-opt-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-print-full {
-      width: 100%;
-      border: none;
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      padding: 11px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
-    /* 吐司訊息 */
+    /* 吐司通知 */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: max(20px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.92);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       padding: 8px 16px;
       border-radius: 10px;
@@ -828,379 +830,246 @@
       opacity: 1;
     }
 
-    /* ==================== A4 列印樣式 ==================== */
-    #print-area {
-      display: none;
-    }
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
+    /* ==================== iPad 橫屏 / 寬螢幕專用排版 (>= 820px) ==================== */
+    @media (min-width: 820px) {
+      .app-shell {
+        max-width: 1380px;
       }
-      body {
-        background: #ffffff !important;
+
+      .ipad-only {
+        display: inline-flex;
       }
-      .app-shell, .toast {
-        display: none !important;
+
+      .control-panel {
+        padding: 10px 20px 12px;
+        gap: 10px;
       }
-      #print-area {
-        display: block !important;
-      }
-      .print-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        border-bottom: 2px solid #dc2626;
-        padding-bottom: 6px;
-        margin-bottom: 12px;
-      }
-      .print-row {
-        display: grid;
-        grid-template-columns: repeat(9, 1fr);
-        gap: 4px;
-        margin-bottom: 8px;
-        break-inside: avoid;
-      }
-      .print-cell {
-        aspect-ratio: 1 / 1;
-        border: 1.5px solid #dc2626;
-        position: relative;
+
+      .control-top-row {
         display: flex;
         align-items: center;
+        gap: 14px;
+      }
+
+      .input-row {
+        flex: 1.25;
+      }
+
+      .shared-toolbar {
+        flex: 1;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        padding-top: 0;
+      }
+
+      .grid-btn-group {
+        flex: 0 0 auto;
+        min-width: 0;
+      }
+
+      .speed-group {
+        flex: 0 1 200px;
+        min-width: 150px;
+      }
+
+      /* iPad 選字列改為單行橫向捲動條，更節省垂直空間 */
+      .char-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        max-height: none;
+        padding: 4px 6px;
+        gap: 6px;
+      }
+
+      .cards-section {
+        padding: 16px 20px 24px;
+      }
+
+      /* 預設 3 字並排 */
+      .cards-grid.mode-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .cards-grid.mode-3 .stage-wrapper {
+        width: 100%;
+        max-width: 380px;
+      }
+
+      /* iPad 切換為單字特大模式 */
+      .cards-grid.mode-1 {
+        grid-template-columns: minmax(0, 520px);
         justify-content: center;
       }
-      .print-cell svg {
-        position: absolute;
-        inset: 0;
+
+      .cards-grid.mode-1 .stage-wrapper {
         width: 100%;
-        height: 100%;
-      }
-      .print-glyph {
-        position: relative;
-        z-index: 2;
-        font-family: var(--kai-font);
-        font-size: 38px;
-        line-height: 1;
+        max-width: 420px;
       }
     }
   </style>
 </head>
 <body>
 
-  <div class="app-shell">
-    <!-- 1. 標題列 -->
-    <header class="top-header">
-      <h1 class="header-title">香港小學習字表</h1>
+  <!-- 1. 頂部標題列 -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <h1 class="header-title">香港小學習字表</h1>
+        <span id="font-badge" class="font-badge">香港楷書</span>
+      </div>
       <div class="header-right">
-        <span id="font-badge" class="font-badge">楷書載入中</span>
-        <button id="btn-speak" type="button" class="btn-header-speak" title="粵語發音">🔊</button>
+        <div class="layout-toggle ipad-only" role="group" aria-label="顯示字數切換">
+          <button id="btn-mode-3" type="button" class="active">3字</button>
+          <button id="btn-mode-1" type="button">1字</button>
+        </div>
+        <button id="btn-play-all" type="button" class="btn-play-all ipad-only" title="同時播放畫面上所有字的筆順">▶ 播3字</button>
       </div>
-    </header>
-
-    <!-- 第一屏核心區 -->
-    <main class="first-fold">
-      <!-- 2. 輸入欄 -->
-      <div class="input-bar">
-        <input
-          id="char-input"
-          class="char-input"
-          type="text"
-          value=""
-          placeholder="輸入最多50個中文字..."
-          autocomplete="off"
-        />
-        <span id="char-count" class="char-count">24/50</span>
-        <button id="btn-search" type="button" class="btn-search">查詢</button>
-      </div>
-
-      <!-- 3. 三行選字網格 -->
-      <div class="grid-wrapper">
-        <div id="char-grid" class="char-grid" role="listbox" aria-label="選字列"></div>
-        <button id="btn-clear" type="button" class="btn-clear-grid" title="清除輸入">×</button>
-      </div>
-
-      <!-- 4. 主顯示方格 + 四角懸浮按鈕 -->
-      <div class="stage-wrapper">
-        <div id="char-stage" class="char-stage">
-          <!-- Layer 1: 格線 -->
-          <svg id="grid-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
-
-          <!-- Layer 2: 靜態大楷書 -->
-          <div id="static-char">温</div>
-
-          <!-- Layer 3: HanziWriter 動畫與測驗 -->
-          <div id="hanzi-target"></div>
-
-          <!-- Layer 4: 自由臨摹畫布 -->
-          <canvas id="draw-canvas"></canvas>
-
-          <!-- 練習模式頂部工具列 -->
-          <div id="practice-toolbar" class="practice-toolbar">
-            <button id="btn-wipe" type="button" class="btn-wipe">↺ 清除</button>
-            <div class="practice-mode-pill">
-              <button id="btn-pm-quiz" type="button" class="pm-btn active">筆順測驗</button>
-              <button id="btn-pm-free" type="button" class="pm-btn">自由臨摹</button>
-            </div>
-          </div>
-
-          <!-- 格內非阻擋式提示 -->
-          <div id="stage-status" class="stage-status"></div>
-        </div>
-
-        <!-- Layer 5: 四角懸浮按鈕 -->
-        <button id="btn-practice" type="button" class="fab" title="手寫練習">
-          <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M20.71 5.63l-2.34-2.34a1 1 0 00-1.41 0l-9.19 9.19-1.06 4.24 4.24-1.06 9.19-9.19a1 1 0 000-1.41zM7.15 16.85l.53-2.12 1.59 1.59-2.12.53zM18.59 6.34l-1.41 1.41-1.93-1.93 1.41-1.41 1.93 1.93z"/>
-          </svg>
-        </button>
-
-        <button id="btn-stop" type="button" class="fab" title="停止並顯示靜態楷書">
-          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
-            <rect x="5" y="5" width="14" height="14" rx="2"></rect>
-          </svg>
-        </button>
-
-        <button id="btn-play" type="button" class="fab" title="播放筆順動畫">
-          <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24" style="transform:translateX(1px)">
-            <path d="M8 5.14v14l11-7-11-7z"></path>
-          </svg>
-        </button>
-      </div>
-
-      <!-- 5. 下方精簡控制列 -->
-      <div class="controls-block">
-        <div class="grid-btn-row">
-          <button id="btn-fav" type="button" class="btn-fav" title="收藏此字">♡</button>
-          <button type="button" class="grid-btn" data-grid="none">無格線</button>
-          <button type="button" class="grid-btn" data-grid="cross">正方格</button>
-          <button type="button" class="grid-btn active" data-grid="mi">對角線</button>
-        </div>
-
-        <div class="speed-row">
-          <span class="speed-label">比較慢</span>
-          <input id="speed-slider" class="speed-slider" type="range" min="0.4" max="2.5" step="0.1" value="1.2" />
-          <span class="speed-label">比較快</span>
-        </div>
-
-        <!-- 紫色香港正字雙向切換膠囊 -->
-        <div id="variant-pill" class="variant-pill">
-          <button id="btn-var-hk" type="button" class="variant-btn active">✓ 顯示「温」字 (香港正字)</button>
-          <button id="btn-var-alt" type="button" class="variant-btn">顯示「溫」字</button>
-        </div>
-      </div>
-    </main>
-
-    <!-- 下方次要資訊與設定 -->
-    <section class="secondary-section">
-      <!-- 資訊表 -->
-      <div class="info-table">
-        <div class="info-col">
-          <div class="info-head">總筆畫數</div>
-          <div id="info-strokes" class="info-val">- 畫</div>
-        </div>
-        <div class="info-col">
-          <div class="info-head">Unicode</div>
-          <div id="info-unicode" class="info-val">-</div>
-        </div>
-        <div class="info-col">
-          <div class="info-head">香港正字</div>
-          <div id="info-hk-status" class="info-val">標準</div>
-        </div>
-        <div class="info-col">
-          <div class="info-head">教育局官網</div>
-          <a id="edb-link" class="edb-link" href="https://www.edbchinese.hk/lexlist_ch/" target="_blank" rel="noopener noreferrer">查核 ↗</a>
-        </div>
-      </div>
-
-      <!-- 易錯字寫法提示 -->
-      <div id="tip-card" class="tip-card"></div>
-
-      <!-- 分步筆順拆解圖 -->
-      <div>
-        <div class="section-head">
-          <h2 class="section-title">分步筆順拆解圖</h2>
-          <span class="section-sub">紅筆＝該步新寫筆畫</span>
-        </div>
-        <div id="steps-grid" class="steps-grid"></div>
-      </div>
-
-      <!-- 收藏字庫 -->
-      <div class="card-box">
-        <div class="section-head" style="margin-bottom:0;">
-          <h2 class="section-title">我的收藏字庫</h2>
-          <span id="fav-count" class="section-sub">0 字</span>
-        </div>
-        <div id="fav-list" class="chip-row">
-          <span style="font-size:12px; color:#94a3b8;">點擊方格下方 ♡ 可收藏常練字元</span>
-        </div>
-      </div>
-
-      <!-- 範例詞組 -->
-      <div class="card-box">
-        <h2 class="section-title">快捷練習範例</h2>
-        <div class="chip-row">
-          <button type="button" class="preset-btn" data-preset="溫暖衛生裡面麵包床鋪群峰敘述臥室喜悅雞蛋電線蘊醞慍兌啟教為匯污">港台差異正字</button>
-          <button type="button" class="preset-btn" data-preset="必成我為骨黃真直青草蓮道飛馬鳥測試">小學易錯筆順</button>
-          <button type="button" class="preset-btn" data-preset="香港小學學習字詞表">常用詞語</button>
-        </div>
-      </div>
-
-      <!-- 設定與字型切換 -->
-      <div class="card-box">
-        <label class="switch-label">
-          <input id="toggle-hk-norm" class="switch-input" type="checkbox" checked />
-          <span>自動轉換香港教育局正字（溫→温、麵→麪等）</span>
-        </label>
-
-        <div class="font-switcher">
-          <button type="button" class="font-opt-btn active" data-font="freehk">自動 (自由香港楷書)</button>
-          <button type="button" class="font-opt-btn" data-font="cwtex">cwTeXKai 標準楷書</button>
-          <button type="button" class="font-opt-btn" data-font="lxgw">霞鶩文楷</button>
-        </div>
-      </div>
-
-      <!-- 列印 A4 習字表 -->
-      <button id="btn-print" type="button" class="btn-print-full">🖨️ 列印 A4 習字表</button>
-    </section>
-  </div>
-
-  <!-- A4 列印區域 -->
-  <div id="print-area">
-    <div class="print-header">
-      <div>
-        <h2 style="margin:0; font-size:18px;">香港小學楷書習字工作紙</h2>
-        <p style="margin:4px 0 0 0; font-size:11px; color:#475569;">姓名：_________________　　班別：________　　日期：____年____月____日</p>
-      </div>
-      <div style="font-size:10px; color:#64748b; text-align:right;">香港教育局《香港小學學習字詞表》標準</div>
     </div>
-    <div id="print-content"></div>
+  </header>
+
+  <div class="app-shell">
+    <!-- 2. 精簡頂部控制區 -->
+    <section class="control-panel">
+      <div class="control-top-row">
+        <div class="input-row">
+          <div class="input-bar">
+            <input
+              id="char-input"
+              class="char-input"
+              type="text"
+              value=""
+              placeholder="輸入中文字（最多 50 字，適合貼上默書表）..."
+              autocomplete="off"
+            />
+            <span id="char-count" class="char-count">0/50</span>
+          </div>
+          <button id="btn-search" type="button" class="btn-primary">查詢</button>
+          <button id="btn-clear" type="button" class="btn-clear">清除</button>
+        </div>
+
+        <div class="shared-toolbar">
+          <div class="grid-btn-group" role="group" aria-label="格線樣式">
+            <button type="button" class="grid-btn" data-grid="none">無格線</button>
+            <button type="button" class="grid-btn" data-grid="cross">正方格</button>
+            <button type="button" class="grid-btn active" data-grid="mi">對角線</button>
+          </div>
+          <div class="speed-group">
+            <span class="speed-label">較慢</span>
+            <input id="speed-slider" class="speed-slider" type="range" min="0.4" max="2.5" step="0.1" value="1.2" aria-label="筆順播放速度" />
+            <span class="speed-label">較快</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 選字列 + 上/下組按鈕 -->
+      <div class="selector-row">
+        <button id="btn-prev-group" type="button" class="btn-nav-group" disabled>◀ 上3字</button>
+        <div id="char-grid" class="char-grid empty-strip" role="listbox" aria-label="生字選字列">請在上方輸入生字</div>
+        <button id="btn-next-group" type="button" class="btn-nav-group" disabled>下3字 ▶</button>
+      </div>
+    </section>
+
+    <!-- 3. 寫字卡片主區域（3 張獨立卡片，手機僅顯示第 1 張） -->
+    <main class="cards-section">
+      <div id="cards-grid" class="cards-grid mode-3"></div>
+    </main>
   </div>
 
-  <!-- 浮動吐司 -->
+  <!-- 浮動吐司通知 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       "use strict";
 
-      /* ==================== 1. 香港教育局正字對照表與寫法提示 ==================== */
-      // 格式：[異體字 / 台灣常用字, 香港教育局《常用字字形表》正字]
+      /* ==================== 1. 香港教育局《常用字字形表》正字對照表 ==================== */
+      // 格式：[異體字 / 台灣常用字, 香港教育局正字]
+      // 注意：雞、線、啟、教、為、匯、污 本身即為香港教育局正字
       const HK_PAIRS = [
-        // 常見輸入法／台灣標準 -> 香港教育局正字
         ["溫", "温"], ["裡", "裏"], ["衛", "衞"], ["麵", "麪"],
         ["蘊", "藴"], ["醞", "醖"], ["慍", "愠"], ["床", "牀"],
         ["群", "羣"], ["峰", "峯"], ["敘", "敍"], ["臥", "卧"],
-        ["兌", "兑"], ["悅", "悦"],
-        // 異體字 -> 香港教育局正字（雞、線、啟、教、為、匯、污本身即為教育局正字）
-        ["鷄", "雞"], ["綫", "線"], ["啓", "啟"], ["敎", "教"],
-        ["爲", "為"], ["滙", "匯"], ["汚", "污"]
+        ["兌", "兑"], ["悅", "悦"], ["鷄", "雞"], ["綫", "線"],
+        ["啓", "啟"], ["敎", "教"], ["爲", "為"], ["滙", "匯"],
+        ["汙", "污"], ["汚", "污"]
       ];
 
       const mapCommonToHk = Object.create(null);
       const mapHkToCommon = Object.create(null);
       HK_PAIRS.forEach(function (pair) {
         mapCommonToHk[pair[0]] = pair[1];
-        mapHkToCommon[pair[1]] = pair[0];
+        if (!mapHkToCommon[pair[1]]) {
+          mapHkToCommon[pair[1]] = pair[0];
+        }
       });
 
       const WRITING_TIPS = {
-        "温": "《常用字字形表》正字作「温」(U+6E29)，右上為「日」，共12畫。",
-        "裏": "《常用字字形表》正字作「裏」(U+88CF)，「衣」拆開上下包「里」，共13畫。",
-        "衞": "《常用字字形表》正字作「衞」(U+885E)，中間為香港楷書寫法之「韋」，共16畫。",
-        "麪": "《常用字字形表》正字作「麪」(U+9EBA)，左「麥」右「丏」，共15畫。",
-        "藴": "《常用字字形表》正字作「藴」(U+85F4)，右下作「昷」。",
-        "醖": "《常用字字形表》正字作「醖」(U+9196)，右作「昷」。",
-        "愠": "《常用字字形表》正字作「愠」(U+6120)，右作「昷」。",
-        "牀": "《常用字字形表》正字作「牀」(U+7240)，左作「爿」，共8畫。",
-        "羣": "《常用字字形表》正字作「羣」(U+7FA3)，上下結構。",
-        "峯": "《常用字字形表》正字作「峯」(U+5CEF)，「山」在頂部。",
-        "敍": "《常用字字形表》正字作「敍」(U+654D)，右作「攴」。",
-        "卧": "《常用字字形表》正字作「卧」(U+5367)，右作「卜」。",
-        "兑": "《常用字字形表》正字作「兑」(U+5151)，上作兩點。",
-        "悦": "《常用字字形表》正字作「悦」(U+60A6)，右作「兑」。",
-        "雞": "《常用字字形表》註：右偏旁或作鳥，今作隹，正字為「雞」（「鷄」為異體字）。",
-        "線": "《常用字字形表》正字為「線」（「綫」為異體字）。",
-        "啟": "《常用字字形表》正字為「啟」（「啓」為異體字）。",
-        "教": "《常用字字形表》正字為「教」（「敎」為異體字）。",
-        "為": "《常用字字形表》正字為「為」（「爲」為異體字）。筆順：點、撇、橫折鈎、橫折鈎、橫折鈎、四點底（共9畫）。",
-        "匯": "《常用字字形表》正字為「匯」（「滙」為異體字）。",
-        "污": "《常用字字形表》正字為「污」（「汚」為異體字）。",
-        "必": "香港標準筆順：先寫中間點，再寫臥鈎，再撇，最後左點、右點（共5畫）。",
-        "成": "香港標準筆順：橫、撇、橫折鈎、斜鈎、撇、點（共6畫，末筆為點）。",
-        "我": "香港標準筆順：撇、橫、豎鈎、提、斜鈎、撇、點（共7畫）。",
-        "骨": "香港標準寫法：上部開口向右，先豎、橫折、橫折，再點橫鈎與下部「月」（共10畫）。",
-        "黃": "香港標準寫法：草字頭分3畫（橫、豎、豎），中間「由」貫穿（共12畫）。",
-        "真": "香港楷書首筆為橫、豎，底部為「八」字兩點（共10畫）。",
-        "直": "香港標準寫法：首筆橫、豎，中間「目」有三橫，末筆為豎折（共8畫）。",
-        "青": "香港標準寫法：下部「月」首筆作豎不作撇（共8畫）。"
+        "温": "教育局正字作「温」(右上為「日」)，異體作「溫」。",
+        "裏": "教育局正字作「裏」(衣拆上下包里)，異體作「裡」。",
+        "衞": "教育局正字作「衞」，異體作「衛」。",
+        "麪": "教育局正字作「麪」(左麥右丏)，異體作「麵」。",
+        "藴": "教育局正字作「藴」，異體作「蘊」。",
+        "醖": "教育局正字作「醖」，異體作「醞」。",
+        "愠": "教育局正字作「愠」，異體作「慍」。",
+        "牀": "教育局正字作「牀」(左爿右木)，異體作「床」。",
+        "羣": "教育局正字作「羣」(上下結構)，異體作「群」。",
+        "峯": "教育局正字作「峯」(山在頂部)，異體作「峰」。",
+        "敍": "教育局正字作「敍」，異體作「敘」。",
+        "卧": "教育局正字作「卧」，異體作「臥」。",
+        "兑": "教育局正字作「兑」，異體作「兌」。",
+        "悦": "教育局正字作「悦」，異體作「悅」。",
+        "雞": "教育局正字作「雞」(隹部)，「鷄」為異體字。",
+        "線": "教育局正字作「線」，「綫」為異體字。",
+        "啟": "教育局正字作「啟」，「啓」為異體字。",
+        "教": "教育局正字作「教」，「敎」為異體字。",
+        "為": "教育局正字作「為」，「爲」為異體字。",
+        "匯": "教育局正字作「匯」，「滙」為異體字。",
+        "污": "教育局正字作「污」，「汙／汚」為異體字。"
       };
 
-      const FONT_STACKS = {
-        freehk: '"FreeHKKai", "cwTeXKai", "LXGW WenKai TC", "BiauKai", "DFKai-SB", "KaiTi", "STKaiti", serif',
-        cwtex:  '"cwTeXKai", "LXGW WenKai TC", "BiauKai", "DFKai-SB", "KaiTi", "STKaiti", serif',
-        lxgw:   '"LXGW WenKai TC", "cwTeXKai", "BiauKai", "DFKai-SB", "KaiTi", "STKaiti", serif'
-      };
-
-      /* ==================== 2. 狀態管理 ==================== */
+      /* ==================== 2. 全域狀態 ==================== */
       const state = {
-        items: [],
-        currentIndex: 0,
-        gridType: "mi",          // "none" | "cross" | "mi"
+        items: [],           // { hkChar, altChar, hasPair, wasConverted, displayChar }
+        startIndex: 0,       // 目前顯示的第一個字索引
+        ipadMode: 3,         // 寬螢幕預設 3 字並排（可切換 3 或 1）
+        gridType: "mi",      // "none" | "cross" | "mi"
         speed: 1.2,
-        autoHkNorm: true,
-        fontChoice: "freehk",
         freeHkLoaded: false,
-        mode: "static",          // "static" | "animate" | "quiz" | "freehand"
-        practicePref: "quiz",    // "quiz" | "freehand"
-        writer: null,
-        favorites: [],
-        isDrawing: false,
-        toastTimer: null,
-        statusTimer: null
+        toastTimer: null
       };
+
+      const slots = [];      // 3 個獨立卡片控制物件
 
       /* ==================== 3. DOM 參照 ==================== */
       const dom = {
         fontBadge: document.getElementById("font-badge"),
-        btnSpeak: document.getElementById("btn-speak"),
+        btnMode3: document.getElementById("btn-mode-3"),
+        btnMode1: document.getElementById("btn-mode-1"),
+        btnPlayAll: document.getElementById("btn-play-all"),
         charInput: document.getElementById("char-input"),
         charCount: document.getElementById("char-count"),
         btnSearch: document.getElementById("btn-search"),
-        charGrid: document.getElementById("char-grid"),
         btnClear: document.getElementById("btn-clear"),
-        charStage: document.getElementById("char-stage"),
-        gridSvg: document.getElementById("grid-svg"),
-        staticChar: document.getElementById("static-char"),
-        hanziTarget: document.getElementById("hanzi-target"),
-        drawCanvas: document.getElementById("draw-canvas"),
-        practiceToolbar: document.getElementById("practice-toolbar"),
-        btnWipe: document.getElementById("btn-wipe"),
-        btnPmQuiz: document.getElementById("btn-pm-quiz"),
-        btnPmFree: document.getElementById("btn-pm-free"),
-        stageStatus: document.getElementById("stage-status"),
-        btnPractice: document.getElementById("btn-practice"),
-        btnStop: document.getElementById("btn-stop"),
-        btnPlay: document.getElementById("btn-play"),
-        btnFav: document.getElementById("btn-fav"),
+        btnPrevGroup: document.getElementById("btn-prev-group"),
+        btnNextGroup: document.getElementById("btn-next-group"),
+        charGrid: document.getElementById("char-grid"),
         speedSlider: document.getElementById("speed-slider"),
-        variantPill: document.getElementById("variant-pill"),
-        btnVarHk: document.getElementById("btn-var-hk"),
-        btnVarAlt: document.getElementById("btn-var-alt"),
-        infoStrokes: document.getElementById("info-strokes"),
-        infoUnicode: document.getElementById("info-unicode"),
-        infoHkStatus: document.getElementById("info-hk-status"),
-        edbLink: document.getElementById("edb-link"),
-        tipCard: document.getElementById("tip-card"),
-        stepsGrid: document.getElementById("steps-grid"),
-        favCount: document.getElementById("fav-count"),
-        favList: document.getElementById("fav-list"),
-        toggleHkNorm: document.getElementById("toggle-hk-norm"),
-        btnPrint: document.getElementById("btn-print"),
-        printContent: document.getElementById("print-content"),
+        cardsGrid: document.getElementById("cards-grid"),
         toast: document.getElementById("toast")
       };
 
-      /* ==================== 4. 工具函式 ==================== */
+      /* ==================== 4. 輔助函式 ==================== */
+      function isWideScreen() {
+        return window.innerWidth >= 820;
+      }
+
+      function getVisibleCount() {
+        return isWideScreen() ? state.ipadMode : 1;
+      }
+
       function showToast(msg) {
         dom.toast.textContent = msg;
         dom.toast.classList.add("visible");
@@ -1210,157 +1079,543 @@
         }, 2200);
       }
 
-      function showStageStatus(msg, autoHideMs) {
-        clearTimeout(state.statusTimer);
-        if (!msg) {
-          dom.stageStatus.classList.remove("visible");
-          dom.stageStatus.textContent = "";
-          return;
-        }
-        dom.stageStatus.textContent = msg;
-        dom.stageStatus.classList.add("visible");
-        if (autoHideMs) {
-          state.statusTimer = setTimeout(function () {
-            dom.stageStatus.classList.remove("visible");
-          }, autoHideMs);
-        }
-      }
-
-      function getCurrentItem() {
-        return state.items[state.currentIndex] || null;
-      }
-
       function extractCJK(str) {
         const matches = (str || "").match(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/g);
         return matches ? matches.slice(0, 50) : [];
       }
 
-      function getBoxSize() {
-        const rect = dom.charStage.getBoundingClientRect();
-        return Math.max(180, Math.floor(Math.min(rect.width, rect.height)));
-      }
-
-      /* ==================== 5. 字型切換與偵測 ==================== */
-      function applyFontChoice() {
-        document.documentElement.style.setProperty("--kai-font", FONT_STACKS[state.fontChoice]);
-        document.querySelectorAll(".font-opt-btn").forEach(function (btn) {
-          btn.classList.toggle("active", btn.getAttribute("data-font") === state.fontChoice);
-        });
-        if (state.fontChoice === "freehk") {
-          dom.fontBadge.textContent = state.freeHkLoaded ? "香港楷書 ✓" : "標準楷書 ✓";
-        } else if (state.fontChoice === "cwtex") {
-          dom.fontBadge.textContent = "cwTeXKai ✓";
-        } else {
-          dom.fontBadge.textContent = "霞鶩文楷 ✓";
-        }
-      }
-
-      function detectFreeHkFont() {
-        applyFontChoice();
-        if (document.fonts && typeof document.fonts.load === "function") {
-          document.fonts.load('1em "FreeHKKai"').then(function (faces) {
-            if (faces && faces.length > 0) {
-              state.freeHkLoaded = true;
-              applyFontChoice();
-            }
-          }).catch(function () {});
-        }
-      }
-
-      /* ==================== 6. 格線渲染 ==================== */
-      function renderGridLines() {
-        let svg = "";
-        if (state.gridType === "cross") {
-          svg =
+      function buildGridSvgContent(gridType) {
+        if (gridType === "cross") {
+          return (
             '<line x1="50" y1="0" x2="50" y2="100" stroke="#cbd5e1" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>' +
-            '<line x1="0" y1="50" x2="100" y2="50" stroke="#cbd5e1" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>';
-        } else if (state.gridType === "mi") {
-          svg =
+            '<line x1="0" y1="50" x2="100" y2="50" stroke="#cbd5e1" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>'
+          );
+        }
+        if (gridType === "mi") {
+          return (
             '<line x1="50" y1="0" x2="50" y2="100" stroke="#cbd5e1" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>' +
             '<line x1="0" y1="50" x2="100" y2="50" stroke="#cbd5e1" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>' +
             '<line x1="0" y1="0" x2="100" y2="100" stroke="#e2e8f0" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>' +
-            '<line x1="100" y1="0" x2="0" y2="100" stroke="#e2e8f0" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>';
+            '<line x1="100" y1="0" x2="0" y2="100" stroke="#e2e8f0" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>'
+          );
         }
-        dom.gridSvg.innerHTML = svg;
+        return "";
+      }
 
+      function speakChar(ch) {
+        if (!ch) return;
+        if (!("speechSynthesis" in window)) {
+          showToast("此裝置不支援語音朗讀");
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(ch);
+          utter.lang = "zh-HK";
+          utter.rate = 0.85;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          showToast("語音播放失敗");
+        }
+      }
+
+      /* ==================== 5. 建立 3 張獨立互動字卡 ==================== */
+      function createSlotCard(slotIdx) {
+        const card = document.createElement("article");
+        card.className = "char-card";
+        card.innerHTML =
+          '<div class="card-top-bar">' +
+            '<div class="card-top-left">' +
+              '<button type="button" class="btn-speak-mini" title="粵語發音">🔊 讀音</button>' +
+              '<button type="button" class="variant-pill-btn"></button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="practice-bar">' +
+            '<div class="pm-switch">' +
+              '<button type="button" class="pm-btn pm-quiz active">筆順測驗</button>' +
+              '<button type="button" class="pm-btn pm-free">自由臨摹</button>' +
+            '</div>' +
+            '<div class="pm-actions">' +
+              '<button type="button" class="pm-action-btn pm-wipe">↺ 清除</button>' +
+              '<button type="button" class="pm-action-btn done pm-done">完成</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="stage-wrapper">' +
+            '<div class="char-stage">' +
+              '<svg class="grid-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>' +
+              '<div class="static-char"><span class="empty-hint">請在上方輸入生字</span></div>' +
+              '<div class="hanzi-target"></div>' +
+              '<canvas class="draw-canvas"></canvas>' +
+              '<div class="stage-status"></div>' +
+            '</div>' +
+            '<button type="button" class="fab fab-practice" title="手寫練習">' +
+              '<svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M20.71 5.63l-2.34-2.34a1 1 0 00-1.41 0l-9.19 9.19-1.06 4.24 4.24-1.06 9.19-9.19a1 1 0 000-1.41zM7.15 16.85l.53-2.12 1.59 1.59-2.12.53zM18.59 6.34l-1.41 1.41-1.93-1.93 1.41-1.41 1.93 1.93z"/></svg>' +
+            '</button>' +
+            '<button type="button" class="fab fab-stop" title="停止並顯示靜態楷書">' +
+              '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>' +
+            '</button>' +
+            '<button type="button" class="fab fab-play" title="播放筆順動畫">' +
+              '<svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="transform:translateX(1px)"><path d="M8 5.14v14l11-7-11-7z"></path></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="card-info-bar">' +
+            '<div class="info-cell"><div class="info-head">總筆畫數</div><div class="info-val val-strokes">--</div></div>' +
+            '<div class="info-cell"><div class="info-head">Unicode</div><div class="info-val val-unicode">--</div></div>' +
+            '<div class="info-cell"><div class="info-head">香港正字</div><div class="info-val val-hk">--</div></div>' +
+            '<div class="info-cell"><div class="info-head">教育局網頁</div><a class="info-link val-link" href="https://www.edbchinese.hk/lexlist_ch/" target="_blank" rel="noopener noreferrer">查核 ↗</a></div>' +
+          '</div>' +
+          '<div class="card-tip"></div>';
+
+        dom.cardsGrid.appendChild(card);
+
+        const slot = {
+          slotIdx: slotIdx,
+          itemIndex: -1,
+          item: null,
+          mode: "static",         // "static" | "animate" | "quiz" | "freehand"
+          practicePref: "quiz",   // "quiz" | "freehand"
+          writer: null,
+          isDrawing: false,
+          statusTimer: null,
+          el: {
+            card: card,
+            btnSpeak: card.querySelector(".btn-speak-mini"),
+            btnVariant: card.querySelector(".variant-pill-btn"),
+            practiceBar: card.querySelector(".practice-bar"),
+            btnPmQuiz: card.querySelector(".pm-quiz"),
+            btnPmFree: card.querySelector(".pm-free"),
+            btnPmWipe: card.querySelector(".pm-wipe"),
+            btnPmDone: card.querySelector(".pm-done"),
+            stage: card.querySelector(".char-stage"),
+            gridSvg: card.querySelector(".grid-svg"),
+            staticChar: card.querySelector(".static-char"),
+            hanziTarget: card.querySelector(".hanzi-target"),
+            canvas: card.querySelector(".draw-canvas"),
+            stageStatus: card.querySelector(".stage-status"),
+            btnPractice: card.querySelector(".fab-practice"),
+            btnStop: card.querySelector(".fab-stop"),
+            btnPlay: card.querySelector(".fab-play"),
+            valStrokes: card.querySelector(".val-strokes"),
+            valUnicode: card.querySelector(".val-unicode"),
+            valHk: card.querySelector(".val-hk"),
+            valLink: card.querySelector(".val-link"),
+            tip: card.querySelector(".card-tip")
+          }
+        };
+
+        // 狀態列提示
+        slot.showStatus = function (msg, autoHideMs) {
+          clearTimeout(slot.statusTimer);
+          if (!msg) {
+            slot.el.stageStatus.classList.remove("visible");
+            slot.el.stageStatus.textContent = "";
+            return;
+          }
+          slot.el.stageStatus.textContent = msg;
+          slot.el.stageStatus.classList.add("visible");
+          if (autoHideMs) {
+            slot.statusTimer = setTimeout(function () {
+              slot.el.stageStatus.classList.remove("visible");
+            }, autoHideMs);
+          }
+        };
+
+        // 取得方格精確像素大小並同步靜態字體大小
+        slot.getBoxSize = function () {
+          const rect = slot.el.stage.getBoundingClientRect();
+          return Math.max(160, Math.floor(Math.min(rect.width, rect.height)));
+        };
+
+        slot.syncStaticFontSize = function () {
+          const box = slot.getBoxSize();
+          if (box > 0) {
+            slot.el.staticChar.style.fontSize = Math.round(box * 0.86) + "px";
+          }
+        };
+
+        // 停止動畫/練習，返回靜態楷書
+        slot.stopToStatic = function () {
+          slot.mode = "static";
+          if (slot.writer && typeof slot.writer.cancelQuiz === "function") {
+            try { slot.writer.cancelQuiz(); } catch (e) {}
+          }
+          slot.writer = null;
+          slot.el.hanziTarget.innerHTML = "";
+          slot.el.hanziTarget.classList.remove("active");
+          slot.el.canvas.classList.remove("active");
+          slot.el.practiceBar.classList.remove("visible");
+          slot.el.btnPractice.classList.remove("active");
+          slot.el.staticChar.classList.remove("hidden", "faint");
+          slot.showStatus("");
+
+          if (slot.item) {
+            slot.el.staticChar.textContent = slot.item.displayChar;
+            slot.syncStaticFontSize();
+          } else {
+            slot.el.staticChar.innerHTML = '<span class="empty-hint">請在上方輸入生字</span>';
+            slot.el.staticChar.style.fontSize = "";
+          }
+        };
+
+        // 播放筆順動畫
+        slot.playAnimation = function () {
+          if (!slot.item) return;
+          if (typeof window.HanziWriter === "undefined") {
+            slot.showStatus("筆順引擎未載入", 2200);
+            return;
+          }
+          const ch = slot.item.displayChar;
+          const size = slot.getBoxSize();
+          slot.stopToStatic();
+          slot.mode = "animate";
+          slot.el.staticChar.classList.add("hidden");
+          slot.el.hanziTarget.classList.add("active");
+          slot.el.hanziTarget.innerHTML = "";
+
+          try {
+            slot.writer = window.HanziWriter.create(slot.el.hanziTarget, ch, {
+              width: size,
+              height: size,
+              padding: 8,
+              showOutline: true,
+              outlineColor: "#e2e8f0",
+              strokeColor: "#111111",
+              radicalColor: "#1976d2",
+              strokeAnimationSpeed: state.speed,
+              delayBetweenStrokes: Math.round(350 / state.speed),
+              onLoadCharDataSuccess: function () {
+                if (slot.mode !== "animate" || !slot.writer) return;
+                slot.writer.animateCharacter({
+                  onComplete: function () {
+                    slot.showStatus("播放完成（按紅鈕返楷書）", 2000);
+                  }
+                });
+              },
+              onLoadCharDataError: function () {
+                slot.stopToStatic();
+                slot.showStatus("暫無此字筆順資料", 2400);
+              }
+            });
+          } catch (e) {
+            slot.stopToStatic();
+            slot.showStatus("無法播放筆順", 2000);
+          }
+        };
+
+        // 調整並清除高解析度手寫畫布
+        slot.resizeAndClearCanvas = function () {
+          const size = slot.getBoxSize();
+          const dpr = window.devicePixelRatio || 1;
+          slot.el.canvas.width = size * dpr;
+          slot.el.canvas.height = size * dpr;
+          const ctx = slot.el.canvas.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, size, size);
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = Math.max(6, Math.round(size * 0.032));
+        };
+
+        // 進入自由臨摹模式（支援手指與 Apple Pencil）
+        slot.enterFreehand = function (notice) {
+          if (!slot.item) return;
+          slot.stopToStatic();
+          slot.mode = "freehand";
+          slot.practicePref = "freehand";
+          slot.el.btnPractice.classList.add("active");
+          slot.el.practiceBar.classList.add("visible");
+          slot.el.btnPmQuiz.classList.remove("active");
+          slot.el.btnPmFree.classList.add("active");
+          slot.el.staticChar.classList.add("faint");
+          slot.el.canvas.classList.add("active");
+          slot.resizeAndClearCanvas();
+          slot.showStatus(notice || "自由臨摹：可用手指或 Apple Pencil 書寫", 1800);
+        };
+
+        // 進入練習模式（筆順測驗 / 自由臨摹）
+        slot.startPractice = function (forceMode) {
+          if (!slot.item) return;
+          const target = forceMode || slot.practicePref;
+          if (target === "freehand" || typeof window.HanziWriter === "undefined") {
+            slot.enterFreehand();
+            return;
+          }
+          const ch = slot.item.displayChar;
+          const size = slot.getBoxSize();
+          slot.stopToStatic();
+          slot.mode = "quiz";
+          slot.practicePref = "quiz";
+          slot.el.btnPractice.classList.add("active");
+          slot.el.practiceBar.classList.add("visible");
+          slot.el.btnPmQuiz.classList.add("active");
+          slot.el.btnPmFree.classList.remove("active");
+          slot.el.staticChar.classList.add("hidden");
+          slot.el.hanziTarget.classList.add("active");
+          slot.el.hanziTarget.innerHTML = "";
+
+          try {
+            slot.writer = window.HanziWriter.create(slot.el.hanziTarget, ch, {
+              width: size,
+              height: size,
+              padding: 8,
+              showOutline: true,
+              outlineColor: "#cbd5e1",
+              strokeColor: "#111111",
+              highlightColor: "#1976d2",
+              drawingColor: "#1976d2",
+              drawingWidth: 16,
+              showHintAfterMisses: 2,
+              onLoadCharDataSuccess: function () {
+                if (slot.mode !== "quiz" || !slot.writer) return;
+                slot.showStatus("請依筆順在格內書寫", 1600);
+                slot.writer.quiz({
+                  onComplete: function () {
+                    slot.showStatus("太棒了！「" + ch + "」完成 ✓", 2400);
+                  }
+                });
+              },
+              onLoadCharDataError: function () {
+                slot.enterFreehand("此字暫無測驗，已切換自由臨摹");
+              }
+            });
+          } catch (e) {
+            slot.enterFreehand("已切換至自由臨摹模式");
+          }
+        };
+
+        // 設定此卡片顯示的生字資料
+        slot.setItem = function (item, itemIdx) {
+          slot.item = item || null;
+          slot.itemIndex = item ? itemIdx : -1;
+          slot.stopToStatic();
+
+          if (!item) {
+            slot.el.btnVariant.classList.remove("visible");
+            slot.el.tip.classList.remove("visible");
+            slot.el.valStrokes.textContent = "--";
+            slot.el.valUnicode.textContent = "--";
+            slot.el.valHk.textContent = "--";
+            return;
+          }
+
+          const ch = item.displayChar;
+          const hex = ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+          slot.el.valUnicode.textContent = "U+" + hex;
+          slot.el.valStrokes.textContent = "--";
+
+          if (item.hasPair) {
+            const isHk = ch === item.hkChar;
+            slot.el.btnVariant.classList.add("visible");
+            slot.el.btnVariant.textContent = isHk
+              ? "正字「" + item.hkChar + "」⇄ 異體「" + item.altChar + "」"
+              : "異體「" + item.altChar + "」⇄ 切回正字「" + item.hkChar + "」";
+            slot.el.valHk.textContent = isHk ? (item.wasConverted ? "已校正" : "標準") : "異體字";
+            const tipText = WRITING_TIPS[item.hkChar];
+            if (tipText) {
+              slot.el.tip.textContent = "📌 " + tipText;
+              slot.el.tip.classList.add("visible");
+            } else {
+              slot.el.tip.classList.remove("visible");
+            }
+          } else {
+            slot.el.btnVariant.classList.remove("visible");
+            slot.el.valHk.textContent = "標準";
+            slot.el.tip.classList.remove("visible");
+          }
+
+          // 動態載入總筆畫數
+          if (typeof window.HanziWriter !== "undefined" && typeof window.HanziWriter.loadCharacterData === "function") {
+            window.HanziWriter.loadCharacterData(ch).then(function (data) {
+              if (slot.item && slot.item.displayChar === ch && data && Array.isArray(data.strokes)) {
+                slot.el.valStrokes.textContent = data.strokes.length + " 畫";
+              }
+            }).catch(function () {});
+          }
+        };
+
+        // 綁定自由臨摹 Pointer Events（支援手指 + Apple Pencil）
+        (function bindCanvasEvents() {
+          const canvas = slot.el.canvas;
+          const ctx = canvas.getContext("2d");
+
+          function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+          }
+
+          canvas.addEventListener("pointerdown", function (e) {
+            if (slot.mode !== "freehand") return;
+            e.preventDefault();
+            canvas.setPointerCapture(e.pointerId);
+            slot.isDrawing = true;
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+          });
+
+          canvas.addEventListener("pointermove", function (e) {
+            if (!slot.isDrawing || slot.mode !== "freehand") return;
+            e.preventDefault();
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+          });
+
+          function endDraw(e) {
+            if (!slot.isDrawing) return;
+            slot.isDrawing = false;
+            try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+          }
+          canvas.addEventListener("pointerup", endDraw);
+          canvas.addEventListener("pointercancel", endDraw);
+        })();
+
+        // 綁定卡片內按鈕事件
+        slot.el.btnSpeak.addEventListener("click", function () {
+          if (slot.item) speakChar(slot.item.displayChar);
+        });
+
+        slot.el.btnVariant.addEventListener("click", function () {
+          if (!slot.item || !slot.item.hasPair) return;
+          slot.item.displayChar =
+            slot.item.displayChar === slot.item.hkChar ? slot.item.altChar : slot.item.hkChar;
+          renderCharGrid();
+          slot.setItem(slot.item, slot.itemIndex);
+        });
+
+        slot.el.btnPlay.addEventListener("click", function () {
+          slot.playAnimation();
+        });
+
+        slot.el.btnStop.addEventListener("click", function () {
+          slot.stopToStatic();
+        });
+
+        slot.el.btnPractice.addEventListener("click", function () {
+          if (slot.mode === "quiz" || slot.mode === "freehand") {
+            slot.stopToStatic();
+          } else {
+            slot.startPractice();
+          }
+        });
+
+        slot.el.btnPmQuiz.addEventListener("click", function () {
+          slot.startPractice("quiz");
+        });
+
+        slot.el.btnPmFree.addEventListener("click", function () {
+          slot.startPractice("freehand");
+        });
+
+        slot.el.btnPmWipe.addEventListener("click", function () {
+          if (slot.mode === "freehand") slot.resizeAndClearCanvas();
+          else if (slot.mode === "quiz") slot.startPractice("quiz");
+        });
+
+        slot.el.btnPmDone.addEventListener("click", function () {
+          slot.stopToStatic();
+        });
+
+        return slot;
+      }
+
+      /* ==================== 6. 版面更新與多字渲染 ==================== */
+      function applyGridLinesAll() {
+        const svgContent = buildGridSvgContent(state.gridType);
+        slots.forEach(function (s) {
+          s.el.gridSvg.innerHTML = svgContent;
+        });
         document.querySelectorAll(".grid-btn").forEach(function (btn) {
           btn.classList.toggle("active", btn.getAttribute("data-grid") === state.gridType);
         });
       }
 
-      /* ==================== 7. 收藏字庫 (localStorage) ==================== */
-      function loadFavorites() {
-        try {
-          const raw = localStorage.getItem("hk_writing_favs");
-          const parsed = raw ? JSON.parse(raw) : [];
-          if (Array.isArray(parsed)) state.favorites = parsed;
-        } catch (e) {
-          state.favorites = [];
-        }
-        renderFavorites();
-      }
+      function updateLayoutClasses() {
+        const visibleCount = getVisibleCount();
+        dom.cardsGrid.classList.toggle("mode-3", visibleCount === 3);
+        dom.cardsGrid.classList.toggle("mode-1", visibleCount === 1);
+        dom.btnMode3.classList.toggle("active", state.ipadMode === 3);
+        dom.btnMode1.classList.toggle("active", state.ipadMode === 1);
+        dom.btnPlayAll.textContent = visibleCount === 3 ? "▶ 播3字" : "▶ 播放";
+        dom.btnPrevGroup.textContent = visibleCount === 3 ? "◀ 上3字" : "◀ 上1字";
+        dom.btnNextGroup.textContent = visibleCount === 3 ? "下3字 ▶" : "下1字 ▶";
 
-      function saveFavorites() {
-        try {
-          localStorage.setItem("hk_writing_favs", JSON.stringify(state.favorites));
-        } catch (e) {}
-      }
-
-      function updateFavButton() {
-        const item = getCurrentItem();
-        const isFav = item && state.favorites.indexOf(item.displayChar) !== -1;
-        dom.btnFav.textContent = isFav ? "♥" : "♡";
-        dom.btnFav.classList.toggle("active", !!isFav);
-      }
-
-      function renderFavorites() {
-        dom.favCount.textContent = state.favorites.length + " 字";
-        if (state.favorites.length === 0) {
-          dom.favList.innerHTML = '<span style="font-size:12px; color:#94a3b8;">點擊方格下方 ♡ 可收藏常練字元</span>';
-          return;
-        }
-        dom.favList.innerHTML = "";
-        state.favorites.forEach(function (ch) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "fav-chip";
-          btn.textContent = ch;
-          btn.addEventListener("click", function () {
-            dom.charInput.value = ch;
-            parseInput(false);
-          });
-          dom.favList.appendChild(btn);
+        slots.forEach(function (s, idx) {
+          s.el.card.classList.toggle("hidden-slot", idx >= visibleCount);
         });
       }
 
-      /* ==================== 8. 解析輸入與三行選字格 ==================== */
-      function parseInput(keepIndex) {
-        const chars = extractCJK(dom.charInput.value);
-        dom.charCount.textContent = chars.length + "/50";
-
-        if (chars.length === 0) {
-          state.items = [];
-          dom.charGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:12px;color:#94a3b8;padding:8px;">請在上方輸入中文字</div>';
-          stopToStatic();
-          dom.staticChar.textContent = "";
-          dom.variantPill.classList.remove("visible");
-          dom.stepsGrid.innerHTML = "";
-          dom.tipCard.classList.remove("visible");
-          dom.infoStrokes.textContent = "- 畫";
-          dom.infoUnicode.textContent = "-";
-          dom.infoHkStatus.textContent = "-";
-          updateFavButton();
+      function renderCharGrid() {
+        if (state.items.length === 0) {
+          dom.charGrid.className = "char-grid empty-strip";
+          dom.charGrid.textContent = "請在上方輸入生字";
+          dom.btnPrevGroup.disabled = true;
+          dom.btnNextGroup.disabled = true;
           return;
         }
+
+        const visibleCount = getVisibleCount();
+        const endIdx = state.startIndex + visibleCount - 1;
+        dom.charGrid.className = "char-grid";
+        dom.charGrid.innerHTML = "";
+
+        state.items.forEach(function (item, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const inView = idx >= state.startIndex && idx <= endIdx;
+          btn.className = "char-tile" + (inView ? " in-view" : "");
+          btn.textContent = item.displayChar;
+          if (item.hasPair) {
+            const dot = document.createElement("span");
+            dot.className = "edb-dot";
+            btn.appendChild(dot);
+          }
+          btn.addEventListener("click", function () {
+            state.startIndex = idx;
+            renderVisibleSlots();
+          });
+          dom.charGrid.appendChild(btn);
+        });
+
+        dom.btnPrevGroup.disabled = state.startIndex <= 0;
+        dom.btnNextGroup.disabled = state.startIndex + visibleCount >= state.items.length;
+      }
+
+      function renderVisibleSlots() {
+        updateLayoutClasses();
+        const visibleCount = getVisibleCount();
+        if (state.startIndex >= state.items.length) {
+          state.startIndex = Math.max(0, state.items.length - 1);
+        }
+
+        renderCharGrid();
+
+        for (let i = 0; i < 3; i++) {
+          if (i < visibleCount) {
+            const itemIdx = state.startIndex + i;
+            const item = state.items[itemIdx] || null;
+            slots[i].setItem(item, itemIdx);
+          } else {
+            slots[i].setItem(null, -1);
+          }
+        }
+      }
+
+      function parseInput() {
+        const chars = extractCJK(dom.charInput.value);
+        dom.charCount.textContent = chars.length + "/50";
 
         state.items = chars.map(function (ch) {
           let hkChar = ch;
           let altChar = ch;
           let hasPair = false;
+          let wasConverted = false;
           if (mapCommonToHk[ch]) {
             hkChar = mapCommonToHk[ch];
             altChar = ch;
             hasPair = true;
+            wasConverted = true;
           } else if (mapHkToCommon[ch]) {
             hkChar = ch;
             altChar = mapHkToCommon[ch];
@@ -1370,423 +1625,75 @@
             hkChar: hkChar,
             altChar: altChar,
             hasPair: hasPair,
-            displayChar: hasPair && state.autoHkNorm ? hkChar : ch
+            wasConverted: wasConverted,
+            displayChar: hasPair ? hkChar : ch
           };
         });
 
-        const nextIdx = keepIndex ? Math.min(state.currentIndex, state.items.length - 1) : 0;
-        selectCharacter(nextIdx);
+        state.startIndex = 0;
+        renderVisibleSlots();
       }
 
-      function renderCharGrid() {
-        dom.charGrid.innerHTML = "";
-        state.items.forEach(function (item, idx) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "char-tile" + (idx === state.currentIndex ? " active" : "");
-          btn.textContent = item.displayChar;
-          if (item.hasPair) {
-            const dot = document.createElement("span");
-            dot.className = "edb-dot";
-            btn.appendChild(dot);
-          }
-          btn.addEventListener("click", function () {
-            selectCharacter(idx);
-          });
-          dom.charGrid.appendChild(btn);
-        });
-      }
-
-      /* ==================== 9. 選字與靜態模式（絕不自動播放） ==================== */
-      function stopToStatic() {
-        state.mode = "static";
-        if (state.writer && typeof state.writer.cancelQuiz === "function") {
-          try { state.writer.cancelQuiz(); } catch (e) {}
-        }
-        state.writer = null;
-        dom.hanziTarget.innerHTML = "";
-        dom.hanziTarget.classList.remove("active");
-        dom.drawCanvas.classList.remove("active");
-        dom.practiceToolbar.classList.remove("visible");
-        dom.btnPractice.classList.remove("active");
-        dom.staticChar.classList.remove("hidden", "faint");
-        showStageStatus("");
-
-        const item = getCurrentItem();
-        dom.staticChar.textContent = item ? item.displayChar : "";
-      }
-
-      function selectCharacter(index) {
-        if (!state.items.length) return;
-        state.currentIndex = Math.max(0, Math.min(index, state.items.length - 1));
-        const item = getCurrentItem();
-
-        renderCharGrid();
-        stopToStatic();
-        updateVariantPill(item);
-        updateFavButton();
-        updateInfoAndBreakdown(item);
-      }
-
-      function updateVariantPill(item) {
-        if (!item || !item.hasPair) {
-          dom.variantPill.classList.remove("visible");
-          return;
-        }
-        dom.variantPill.classList.add("visible");
-        const isHk = item.displayChar === item.hkChar;
-        dom.btnVarHk.textContent = (isHk ? "✓ " : "") + "顯示「" + item.hkChar + "」字（教育局正字）";
-        dom.btnVarAlt.textContent = (!isHk ? "✓ " : "") + "顯示「" + item.altChar + "」字（異體字）";
-        dom.btnVarHk.classList.toggle("active", isHk);
-        dom.btnVarAlt.classList.toggle("active", !isHk);
-      }
-
-      /* ==================== 10. 資訊表與分步筆順拆解圖 ==================== */
-      function updateInfoAndBreakdown(item) {
-        const ch = item.displayChar;
-        const hex = ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
-        dom.infoUnicode.textContent = "U+" + hex;
-        dom.infoStrokes.textContent = "查詢中...";
-        dom.infoHkStatus.textContent = item.hasPair ? (ch === item.hkChar ? "香港正字" : "異體字") : "標準";
-
-        const tip = WRITING_TIPS[ch] || WRITING_TIPS[item.hkChar] || "";
-        if (tip) {
-          dom.tipCard.textContent = "📌 香港教育局寫法備註：" + tip;
-          dom.tipCard.classList.add("visible");
-        } else {
-          dom.tipCard.classList.remove("visible");
-        }
-
-        if (typeof window.HanziWriter === "undefined" || typeof window.HanziWriter.loadCharacterData !== "function") {
-          dom.infoStrokes.textContent = "- 畫";
-          dom.stepsGrid.innerHTML = '<div class="steps-empty">離線或筆順引擎未載入，暫無分步拆解圖</div>';
-          return;
-        }
-
-        dom.stepsGrid.innerHTML = '<div class="steps-empty">正在載入分步筆順...</div>';
-        window.HanziWriter.loadCharacterData(ch).then(function (charData) {
-          if (!getCurrentItem() || getCurrentItem().displayChar !== ch) return;
-          if (!charData || !Array.isArray(charData.strokes)) {
-            throw new Error("No strokes");
-          }
-          dom.infoStrokes.textContent = charData.strokes.length + " 畫";
-          renderStepSVGs(charData.strokes);
-        }).catch(function () {
-          if (!getCurrentItem() || getCurrentItem().displayChar !== ch) return;
-          dom.infoStrokes.textContent = "暫缺";
-          dom.stepsGrid.innerHTML = '<div class="steps-empty">開源筆順庫暫未收錄「' + ch + '」字筆順，請以大字香港楷書為準。</div>';
-        });
-      }
-
-      function renderStepSVGs(strokes) {
-        dom.stepsGrid.innerHTML = "";
-        strokes.forEach(function (_, stepIdx) {
-          const box = document.createElement("div");
-          box.className = "step-box";
-
-          const num = document.createElement("span");
-          num.className = "step-num";
-          num.textContent = String(stepIdx + 1);
-          box.appendChild(num);
-
-          const svgNS = "http://www.w3.org/2000/svg";
-          const svg = document.createElementNS(svgNS, "svg");
-          svg.setAttribute("viewBox", "0 0 1024 1024");
-          svg.setAttribute("width", "100%");
-          svg.setAttribute("height", "100%");
-
-          const g = document.createElementNS(svgNS, "g");
-          g.setAttribute("transform", "scale(1, -1) translate(0, -900)");
-
-          for (let i = 0; i <= stepIdx; i++) {
-            const path = document.createElementNS(svgNS, "path");
-            path.setAttribute("d", strokes[i]);
-            path.setAttribute("fill", i === stepIdx ? "#dc2626" : "#94a3b8");
-            g.appendChild(path);
-          }
-
-          svg.appendChild(g);
-          box.appendChild(svg);
-          dom.stepsGrid.appendChild(box);
-        });
-      }
-
-      /* ==================== 11. 播放筆順動畫 ==================== */
-      function playAnimation() {
-        const item = getCurrentItem();
-        if (!item) return;
-
-        if (typeof window.HanziWriter === "undefined") {
-          showStageStatus("筆順引擎未載入，請檢查網絡", 2500);
-          return;
-        }
-
-        const ch = item.displayChar;
-        const boxSize = getBoxSize();
-        stopToStatic();
-        state.mode = "animate";
-        dom.staticChar.classList.add("hidden");
-        dom.hanziTarget.classList.add("active");
-        dom.hanziTarget.innerHTML = "";
-
-        try {
-          state.writer = window.HanziWriter.create(dom.hanziTarget, ch, {
-            width: boxSize,
-            height: boxSize,
-            padding: 8,
-            showOutline: true,
-            outlineColor: "#e2e8f0",
-            strokeColor: "#0f172a",
-            radicalColor: "#1976d2",
-            strokeAnimationSpeed: state.speed,
-            delayBetweenStrokes: Math.round(350 / state.speed),
-            onLoadCharDataSuccess: function () {
-              if (state.mode !== "animate" || !state.writer) return;
-              state.writer.animateCharacter({
-                onComplete: function () {
-                  showStageStatus("播放完成（按紅鈕返回香港楷書）", 2200);
-                }
-              });
-            },
-            onLoadCharDataError: function () {
-              stopToStatic();
-              showStageStatus("開源筆順庫暫未收錄「" + ch + "」字，請參考靜態楷書", 2800);
-            }
-          });
-        } catch (e) {
-          stopToStatic();
-          showStageStatus("無法播放筆順，已返回靜態楷書", 2400);
-        }
-      }
-
-      /* ==================== 12. 手寫練習（筆順測驗 / 自由臨摹） ==================== */
-      function updatePracticeToolbarUI() {
-        dom.practiceToolbar.classList.add("visible");
-        dom.btnPmQuiz.classList.toggle("active", state.mode === "quiz");
-        dom.btnPmFree.classList.toggle("active", state.mode === "freehand");
-      }
-
-      function startPractice(forceMode) {
-        const item = getCurrentItem();
-        if (!item) return;
-
-        const targetMode = forceMode || state.practicePref;
-        if (targetMode === "freehand" || typeof window.HanziWriter === "undefined") {
-          enterFreehandMode();
-          return;
-        }
-
-        const ch = item.displayChar;
-        const boxSize = getBoxSize();
-        stopToStatic();
-        state.mode = "quiz";
-        state.practicePref = "quiz";
-        dom.btnPractice.classList.add("active");
-        dom.staticChar.classList.add("hidden");
-        dom.hanziTarget.classList.add("active");
-        dom.hanziTarget.innerHTML = "";
-        updatePracticeToolbarUI();
-
-        try {
-          state.writer = window.HanziWriter.create(dom.hanziTarget, ch, {
-            width: boxSize,
-            height: boxSize,
-            padding: 8,
-            showOutline: true,
-            outlineColor: "#cbd5e1",
-            strokeColor: "#0f172a",
-            highlightColor: "#1976d2",
-            drawingColor: "#1976d2",
-            drawingWidth: 16,
-            showHintAfterMisses: 2,
-            onLoadCharDataSuccess: function () {
-              if (state.mode !== "quiz" || !state.writer) return;
-              showStageStatus("請依筆順在格內書寫", 1800);
-              state.writer.quiz({
-                onComplete: function () {
-                  showStageStatus("太棒了！「" + ch + "」字書寫完成 ✓", 2500);
-                }
-              });
-            },
-            onLoadCharDataError: function () {
-              enterFreehandMode("此字暫無筆順測驗，已切換自由臨摹");
-            }
-          });
-        } catch (e) {
-          enterFreehandMode("已切換至自由臨摹模式");
-        }
-      }
-
-      function enterFreehandMode(notice) {
-        const item = getCurrentItem();
-        if (!item) return;
-
-        stopToStatic();
-        state.mode = "freehand";
-        state.practicePref = "freehand";
-        dom.btnPractice.classList.add("active");
-        dom.staticChar.classList.add("faint");
-        dom.drawCanvas.classList.add("active");
-        updatePracticeToolbarUI();
-        resizeAndClearCanvas();
-        showStageStatus(notice || "自由臨摹模式：可直接手寫練習", 2000);
-      }
-
-      function resizeAndClearCanvas() {
-        const size = getBoxSize();
-        const dpr = window.devicePixelRatio || 1;
-        dom.drawCanvas.width = size * dpr;
-        dom.drawCanvas.height = size * dpr;
-        const ctx = dom.drawCanvas.getContext("2d");
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, size, size);
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = Math.max(6, Math.round(size * 0.032));
-      }
-
-      function initCanvasPointerEvents() {
-        const canvas = dom.drawCanvas;
-        const ctx = canvas.getContext("2d");
-
-        function getPos(e) {
-          const rect = canvas.getBoundingClientRect();
-          return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-        }
-
-        canvas.addEventListener("pointerdown", function (e) {
-          if (state.mode !== "freehand") return;
-          e.preventDefault();
-          canvas.setPointerCapture(e.pointerId);
-          state.isDrawing = true;
-          const pos = getPos(e);
-          ctx.beginPath();
-          ctx.moveTo(pos.x, pos.y);
-        });
-
-        canvas.addEventListener("pointermove", function (e) {
-          if (!state.isDrawing || state.mode !== "freehand") return;
-          e.preventDefault();
-          const pos = getPos(e);
-          ctx.lineTo(pos.x, pos.y);
-          ctx.stroke();
-        });
-
-        function endDraw(e) {
-          if (!state.isDrawing) return;
-          state.isDrawing = false;
-          try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
-        }
-        canvas.addEventListener("pointerup", endDraw);
-        canvas.addEventListener("pointercancel", endDraw);
-      }
-
-      /* ==================== 13. 粵語發音 ==================== */
-      function speakCurrentChar() {
-        const item = getCurrentItem();
-        if (!item) return;
-        if (!("speechSynthesis" in window)) {
-          showToast("此裝置不支援語音朗讀");
-          return;
-        }
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(item.displayChar);
-          utter.lang = "zh-HK";
-          utter.rate = 0.85;
-          window.speechSynthesis.speak(utter);
-        } catch (e) {
-          showToast("語音播放失敗");
-        }
-      }
-
-      /* ==================== 14. A4 習字表列印 ==================== */
-      function buildPrintSheet() {
-        dom.printContent.innerHTML = "";
-        state.items.forEach(function (item) {
-          const row = document.createElement("div");
-          row.className = "print-row";
-          for (let i = 0; i < 9; i++) {
-            const cell = document.createElement("div");
-            cell.className = "print-cell";
-            cell.innerHTML =
-              '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' +
-              '<line x1="50" y1="0" x2="50" y2="100" stroke="#fca5a5" stroke-width="0.8" stroke-dasharray="3,3"/>' +
-              '<line x1="0" y1="50" x2="100" y2="50" stroke="#fca5a5" stroke-width="0.8" stroke-dasharray="3,3"/>' +
-              '<line x1="0" y1="0" x2="100" y2="100" stroke="#fecaca" stroke-width="0.8" stroke-dasharray="3,3"/>' +
-              '<line x1="100" y1="0" x2="0" y2="100" stroke="#fecaca" stroke-width="0.8" stroke-dasharray="3,3"/>' +
-              "</svg>";
-
-            if (i < 3) {
-              const span = document.createElement("span");
-              span.className = "print-glyph";
-              span.textContent = item.displayChar;
-              span.style.color = i === 0 ? "#000000" : "#cbd5e1";
-              cell.appendChild(span);
-            }
-            row.appendChild(cell);
-          }
-          dom.printContent.appendChild(row);
-        });
-        window.print();
-      }
-
-      /* ==================== 15. 綁定所有事件 ==================== */
+      /* ==================== 7. 事件綁定與螢幕旋轉自適應 ==================== */
       dom.btnSearch.addEventListener("click", function () {
-        parseInput(false);
+        parseInput();
+        dom.charInput.blur();
       });
 
       dom.charInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") {
           e.preventDefault();
-          parseInput(false);
+          parseInput();
           dom.charInput.blur();
         }
       });
 
       dom.btnClear.addEventListener("click", function () {
         dom.charInput.value = "";
-        parseInput(false);
+        parseInput();
         dom.charInput.focus();
       });
 
-      dom.btnSpeak.addEventListener("click", speakCurrentChar);
-
-      dom.btnPlay.addEventListener("click", playAnimation);
-
-      dom.btnStop.addEventListener("click", function () {
-        stopToStatic();
+      dom.btnPrevGroup.addEventListener("click", function () {
+        const step = getVisibleCount();
+        state.startIndex = Math.max(0, state.startIndex - step);
+        renderVisibleSlots();
       });
 
-      dom.btnPractice.addEventListener("click", function () {
-        if (state.mode === "quiz" || state.mode === "freehand") {
-          stopToStatic();
-        } else {
-          startPractice();
+      dom.btnNextGroup.addEventListener("click", function () {
+        const step = getVisibleCount();
+        if (state.startIndex + step < state.items.length) {
+          state.startIndex += step;
+          renderVisibleSlots();
         }
       });
 
-      dom.btnWipe.addEventListener("click", function () {
-        if (state.mode === "freehand") {
-          resizeAndClearCanvas();
-        } else if (state.mode === "quiz") {
-          startPractice("quiz");
+      dom.btnMode3.addEventListener("click", function () {
+        state.ipadMode = 3;
+        renderVisibleSlots();
+      });
+
+      dom.btnMode1.addEventListener("click", function () {
+        state.ipadMode = 1;
+        renderVisibleSlots();
+      });
+
+      dom.btnPlayAll.addEventListener("click", function () {
+        const count = getVisibleCount();
+        let played = 0;
+        for (let i = 0; i < count; i++) {
+          if (slots[i].item) {
+            slots[i].playAnimation();
+            played++;
+          }
         }
-      });
-
-      dom.btnPmQuiz.addEventListener("click", function () {
-        startPractice("quiz");
-      });
-
-      dom.btnPmFree.addEventListener("click", function () {
-        startPractice("freehand");
+        if (played === 0) showToast("請先在上方輸入生字");
       });
 
       document.querySelectorAll(".grid-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           state.gridType = btn.getAttribute("data-grid");
-          renderGridLines();
+          applyGridLinesAll();
         });
       });
 
@@ -1794,64 +1701,50 @@
         state.speed = parseFloat(dom.speedSlider.value) || 1.2;
       });
 
-      dom.btnFav.addEventListener("click", function () {
-        const item = getCurrentItem();
-        if (!item) return;
-        const idx = state.favorites.indexOf(item.displayChar);
-        if (idx === -1) {
-          state.favorites.unshift(item.displayChar);
-          showToast("已收藏「" + item.displayChar + "」字");
-        } else {
-          state.favorites.splice(idx, 1);
-          showToast("已取消收藏「" + item.displayChar + "」字");
-        }
-        saveFavorites();
-        updateFavButton();
-        renderFavorites();
+      // 偵測自由香港楷書載入
+      if (document.fonts && typeof document.fonts.load === "function") {
+        document.fonts.load('1em "FreeHKKai"').then(function (faces) {
+          if (faces && faces.length > 0) {
+            state.freeHkLoaded = true;
+            dom.fontBadge.textContent = "香港楷書 ✓";
+          }
+        }).catch(function () {});
+      }
+
+      // 視窗縮放 / iPad 橫豎屏切換防抖處理
+      let resizeTimer = null;
+      let lastWide = isWideScreen();
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          const nowWide = isWideScreen();
+          if (nowWide !== lastWide) {
+            lastWide = nowWide;
+            renderVisibleSlots();
+            return;
+          }
+          const count = getVisibleCount();
+          for (let i = 0; i < count; i++) {
+            const s = slots[i];
+            if (!s.item) continue;
+            s.syncStaticFontSize();
+            if (s.mode === "freehand") {
+              s.resizeAndClearCanvas();
+            } else if (s.mode === "animate") {
+              s.playAnimation();
+            } else if (s.mode === "quiz") {
+              s.startPractice("quiz");
+            }
+          }
+        }, 180);
       });
 
-      dom.btnVarHk.addEventListener("click", function () {
-        const item = getCurrentItem();
-        if (!item || !item.hasPair) return;
-        item.displayChar = item.hkChar;
-        selectCharacter(state.currentIndex);
-      });
-
-      dom.btnVarAlt.addEventListener("click", function () {
-        const item = getCurrentItem();
-        if (!item || !item.hasPair) return;
-        item.displayChar = item.altChar;
-        selectCharacter(state.currentIndex);
-      });
-
-      dom.toggleHkNorm.addEventListener("change", function () {
-        state.autoHkNorm = dom.toggleHkNorm.checked;
-        parseInput(true);
-      });
-
-      document.querySelectorAll(".font-opt-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          state.fontChoice = btn.getAttribute("data-font");
-          applyFontChoice();
-        });
-      });
-
-      document.querySelectorAll(".preset-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          dom.charInput.value = btn.getAttribute("data-preset");
-          parseInput(false);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      });
-
-      dom.btnPrint.addEventListener("click", buildPrintSheet);
-
-      /* ==================== 16. 初始化 ==================== */
-      initCanvasPointerEvents();
-      detectFreeHkFont();
-      renderGridLines();
-      loadFavorites();
-      parseInput(false);
+      /* ==================== 8. 初始化 ==================== */
+      for (let i = 0; i < 3; i++) {
+        slots.push(createSlotCard(i));
+      }
+      applyGridLinesAll();
+      renderVisibleSlots();
     });
   </script>
 </body>
